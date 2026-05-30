@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BloodConnect — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0f0a0a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .app {
+      display: flex; width: 640px; min-height: 540px;
+      background: #fff; border-radius: 16px;
+      overflow: hidden; box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+    }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      width: 220px; background: #1a1a2e;
+      padding: 2rem 1.5rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .logo { font-family: 'DM Serif Display', serif; color: #fff; font-size: 20px; line-height: 1.2; }
+    .logo span { color: #e94560; }
+    .tagline { color: rgba(255,255,255,0.4); font-size: 11px; line-height: 1.6; margin-top: 8px; }
+
+    .tab-nav { display: flex; flex-direction: column; gap: 6px; }
+    .tab-btn {
+      background: none; border: none; cursor: pointer;
+      padding: 10px 14px; border-radius: 8px;
+      color: rgba(255,255,255,0.5);
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      text-align: left; transition: all .2s;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .tab-btn i { font-size: 16px; }
+    .tab-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
+    .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+
+    /* Find Donor CTA */
+    .find-donor-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.35);
+      border-radius: 10px; padding: 12px 14px;
+      color: #e94560; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: all .2s;
+      cursor: pointer;
+    }
+    .find-donor-btn:hover { background: rgba(233,69,96,0.25); border-color: rgba(233,69,96,0.6); }
+    .find-donor-btn i { font-size: 18px; }
+    .find-donor-label { display: flex; flex-direction: column; gap: 1px; }
+    .find-donor-label span { font-size: 10px; color: rgba(255,255,255,0.35); font-weight: 400; }
+
+    .footer-note { color: rgba(255,255,255,0.2); font-size: 10px; line-height: 1.5; }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      flex: 1; padding: 2.5rem 2rem;
+      display: flex; flex-direction: column; justify-content: center;
+      overflow-y: auto;
+    }
+    .screen { display: none; flex-direction: column; gap: 1.1rem; }
+    .screen.active { display: flex; }
+    .screen-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: #1a1a2e; }
+    .screen-sub { font-size: 13px; color: #888; margin-top: 2px; }
+
+    /* ── FIELDS ── */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; }
+    .field input {
+      padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1a1a2e;
+      outline: none; transition: border-color .2s;
+    }
+    .field input:focus { border-color: #e94560; }
+    .field .err { font-size: 11px; color: #e24b4a; margin-top: 2px; display: none; }
+    .field.has-error input { border-color: #e24b4a; }
+    .field.has-error .err { display: block; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: #e94560; color: #fff; border: none;
+      padding: 11px 20px; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: opacity .15s, transform .1s;
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: none; border: 1px solid #e5e5e5; color: #888;
+      padding: 10px 20px; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      cursor: pointer; transition: all .2s; width: 100%;
+    }
+    .btn-ghost:hover { border-color: #ccc; color: #333; }
+
+    /* search highlight box on login screen */
+    .search-highlight {
+      background: #f9f0f2; border: 1px solid #f5c6ce;
+      border-radius: 10px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; transition: background .2s;
+      text-decoration: none;
+    }
+    .search-highlight:hover { background: #f5e0e4; }
+    .search-highlight i { font-size: 22px; color: #e94560; flex-shrink: 0; }
+    .search-highlight-text strong { font-size: 14px; color: #1a1a2e; display: block; }
+    .search-highlight-text span { font-size: 12px; color: #aaa; }
+
+    /* ── MISC ── */
+    .divider { display: flex; align-items: center; gap: 10px; color: #ccc; font-size: 11px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #f0f0f0; }
+
+    .otp-row { display: flex; gap: 8px; justify-content: center; }
+    .otp-box {
+      width: 44px; height: 52px; border: 1px solid #e5e5e5; border-radius: 8px;
+      text-align: center; font-size: 20px; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; color: #1a1a2e;
+      outline: none; transition: border-color .2s;
+    }
+    .otp-box:focus { border-color: #e94560; }
+    .otp-box.filled { border-color: #1d9e75; }
+
+    .pwd-wrap { position: relative; }
+    .pwd-wrap input { width: 100%; padding-right: 38px; }
+    .pwd-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #aaa; font-size: 17px;
+      display: flex; align-items: center;
+    }
+
+    .strength-bar { height: 3px; border-radius: 2px; background: #f0f0f0; overflow: hidden; margin-top: 4px; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; }
+
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+    .alert.error { background: #fff0f0; color: #c0392b; border: 1px solid #ffc5c5; display: flex; align-items: center; gap: 8px; }
+    .alert.info  { background: #f0f7ff; color: #185fa5; border: 1px solid #b5d4f4; display: flex; align-items: center; gap: 8px; }
+
+    .success-check {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #eaf3de; display: flex; align-items: center; justify-content: center; margin: 0 auto;
+    }
+    .success-check i { font-size: 24px; color: #3b6d11; }
+
+    .timer { font-size: 12px; color: #aaa; text-align: center; }
+    .timer a { color: #e94560; cursor: pointer; }
+
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div>
+      <div class="logo">Blood<span>Connect</span></div>
+      <div class="tagline">Register as a donor. Save lives in your city.</div>
+    </div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('login')" id="tab-login">
+        <i class="ti ti-login"></i> Sign in
+      </button>
+      <button class="tab-btn" onclick="switchTab('signup')" id="tab-signup">
+        <i class="ti ti-droplet"></i> Register as Donor
+      </button>
+    </div>
+
+    <!-- Find Donor CTA — no login needed -->
+    <a href="search.html" class="find-donor-btn">
+      <i class="ti ti-search"></i>
+      <div class="find-donor-label">
+        Find a Donor
+        <span>No account needed</span>
+      </div>
+    </a>
+
+    <div class="footer-note">Powered by Nodemailer + Express + SQLite</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- LOGIN SCREEN -->
+    <div class="screen active" id="screen-login">
+      <div>
+        <div class="screen-title">Welcome back</div>
+        <div class="screen-sub">Sign in to manage your donor profile</div>
+      </div>
+
+      <!-- Quick find donor link on login screen too -->
+      <a href="search.html" class="search-highlight">
+        <i class="ti ti-search"></i>
+        <div class="search-highlight-text">
+          <strong>Looking for blood urgently?</strong>
+          <span>Search donors without signing in →</span>
+        </div>
+      </a>
+
+      <div class="alert" id="login-alert"></div>
+
+      <div class="field" id="lf-email-field">
+        <label>Email address</label>
+        <input type="email" id="lf-email" placeholder="you@example.com" autocomplete="email"/>
+        <span class="err" id="lf-email-err"></span>
+      </div>
+      <div class="field" id="lf-pwd-field">
+        <label>Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="lf-pwd" placeholder="Your password"/>
+          <button class="pwd-toggle" onclick="togglePwd('lf-pwd',this)"><i class="ti ti-eye"></i></button>
+        </div>
+        <span class="err" id="lf-pwd-err"></span>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()">
+        Sign in <i class="ti ti-arrow-right"></i>
+      </button>
+      <div class="divider">or</div>
+      <button class="btn-ghost" onclick="switchTab('signup')">Register as a new donor</button>
+    </div>
+
+    <!-- SIGNUP SCREEN — donors only, no role picker -->
+    <div class="screen" id="screen-signup">
+      <div>
+        <div class="screen-title">Become a donor</div>
+        <div class="screen-sub">Create your donor account — takes 2 minutes</div>
+      </div>
+      <div class="alert" id="signup-alert"></div>
+      <div class="field" id="sf-name-field">
+        <label>Full name</label>
+        <input type="text" id="sf-name" placeholder="Jane Doe"/>
+        <span class="err" id="sf-name-err"></span>
+      </div>
+      <div class="field" id="sf-email-field">
+        <label>Email address</label>
+        <input type="email" id="sf-email" placeholder="you@example.com"/>
+        <span class="err" id="sf-email-err"></span>
+      </div>
+      <div class="field" id="sf-pwd-field">
+        <label>Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="sf-pwd" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/>
+          <button class="pwd-toggle" onclick="togglePwd('sf-pwd',this)"><i class="ti ti-eye"></i></button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="str-fill" style="width:0%"></div></div>
+        <span class="err" id="sf-pwd-err"></span>
+      </div>
+      <button class="btn-primary" id="otp-send-btn" onclick="sendOtp()">
+        Send verification code <i class="ti ti-send"></i>
+      </button>
+      <div class="divider">or</div>
+      <button class="btn-ghost" onclick="switchTab('login')">Already have an account?</button>
+    </div>
+
+    <!-- OTP SCREEN -->
+    <div class="screen" id="screen-otp">
+      <div>
+        <div class="screen-title">Check your email</div>
+        <div class="screen-sub">We sent a 6-digit code to <strong id="otp-email-display"></strong></div>
+      </div>
+      <div class="alert info" id="otp-info" style="display:flex">
+        <i class="ti ti-mail"></i> Check your inbox (and spam folder) for the code.
+      </div>
+      <div class="alert" id="otp-alert"></div>
+      <div class="field">
+        <label>Enter 6-digit code</label>
+        <div class="otp-row" id="otp-row">
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+          <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]"/>
+        </div>
+      </div>
+      <button class="btn-primary" id="verify-btn" onclick="verifyOtp()">
+        Verify and create account
+      </button>
+      <div class="timer" id="otp-timer"></div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div class="screen" id="screen-success">
+      <div class="success-check"><i class="ti ti-check"></i></div>
+      <div style="text-align:center">
+        <div class="screen-title" style="text-align:center">You're in!</div>
+        <div class="screen-sub" style="margin-top:4px" id="success-msg">Welcome!</div>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#aaa" id="redirect-msg">Redirecting…</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  let timerInt = null, timerSec = 120;
+  let signupData = {};
+
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + tab).classList.add('active');
+    const t = document.getElementById('tab-' + tab);
+    if (t) t.classList.add('active');
+    clearErrors();
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+    document.querySelectorAll('.err').forEach(e => { e.style.display = 'none'; e.textContent = ''; });
+    document.querySelectorAll('.alert:not(.info)').forEach(a => a.style.display = 'none');
+  }
+
+  function showFieldError(fieldId, errId, msg) {
+    const f = document.getElementById(fieldId);
+    if (f) f.classList.add('has-error');
+    const e = document.getElementById(errId);
+    if (e) { e.textContent = msg; e.style.display = 'block'; }
+  }
+
+  function showAlert(id, msg) {
+    const el = document.getElementById(id);
+    el.className = 'alert error';
+    el.innerHTML = `<i class="ti ti-alert-circle"></i> ${msg}`;
+    el.style.display = 'flex';
+  }
+
+  function setLoading(btnId, loading, label) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.innerHTML = loading ? '<span class="spinner"></span> Please wait…' : label;
+  }
+
+  function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+
+  function togglePwd(id, btn) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'text' ? 'password' : 'text';
+    btn.querySelector('i').className = inp.type === 'password' ? 'ti ti-eye' : 'ti ti-eye-off';
+  }
+
+  function checkStrength(v) {
+    const fill = document.getElementById('str-fill');
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (/[A-Z]/.test(v)) s++;
+    if (/[0-9]/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    fill.style.width = (s / 4 * 100) + '%';
+    fill.style.background = ['#e24b4a','#ef9f27','#639922','#1d9e75'][s - 1] || 'transparent';
+  }
+
+  // ── REDIRECT based on donor profile status ──
+  function redirectByRole(name, email, hasDonorProfile) {
+    sessionStorage.setItem('userEmail', email);
+    sessionStorage.setItem('userName', name);
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-success').classList.add('active');
+    document.getElementById('success-msg').textContent = `Welcome, ${name}!`;
+
+    if (hasDonorProfile) {
+      document.getElementById('redirect-msg').textContent = 'Taking you to your dashboard…';
+      setTimeout(() => window.location.href = 'donor-dashboard.html', 1800);
+    } else {
+      document.getElementById('redirect-msg').textContent = "Let's set up your donor profile…";
+      setTimeout(() => window.location.href = 'register-donor.html', 1800);
+    }
+  }
+
+  // ── SEND OTP ──
+  async function sendOtp() {
+    clearErrors();
+    const name  = document.getElementById('sf-name').value.trim();
+    const email = document.getElementById('sf-email').value.trim();
+    const pwd   = document.getElementById('sf-pwd').value;
+    let ok = true;
+
+    if (!name)  { showFieldError('sf-name-field','sf-name-err','Please enter your full name'); ok = false; }
+    if (!email) { showFieldError('sf-email-field','sf-email-err','Email is required'); ok = false; }
+    else if (!validateEmail(email)) { showFieldError('sf-email-field','sf-email-err','Enter a valid email address'); ok = false; }
+    if (!pwd || pwd.length < 8) { showFieldError('sf-pwd-field','sf-pwd-err','Password must be at least 8 characters'); ok = false; }
+    if (!ok) return;
+
+    // role is always 'donor' now
+    signupData = { name, email, password: pwd, role: 'donor' };
+    setLoading('otp-send-btn', true, '');
+
+    try {
+      const res  = await fetch(`${API}/send-otp`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) { showAlert('signup-alert', data.error); return; }
+
+      document.getElementById('otp-email-display').textContent = email;
+      document.querySelectorAll('#otp-row .otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+      startTimer();
+      switchTab('otp');
+      setTimeout(() => document.querySelector('#otp-row .otp-box').focus(), 100);
+    } catch (e) {
+      showAlert('signup-alert', 'Could not connect to server. Is it running on port 3000?');
+    } finally {
+      setLoading('otp-send-btn', false, 'Send verification code <i class="ti ti-send"></i>');
+    }
+  }
+
+  // ── VERIFY OTP ──
+  async function verifyOtp() {
+    const boxes = document.querySelectorAll('#otp-row .otp-box');
+    const otp   = Array.from(boxes).map(b => b.value).join('');
+    document.getElementById('otp-alert').style.display = 'none';
+
+    if (otp.length < 6) { showAlert('otp-alert', 'Please enter all 6 digits'); return; }
+
+    setLoading('verify-btn', true, '');
+
+    try {
+      // Step 1: verify OTP
+      const v  = await fetch(`${API}/verify-otp`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: signupData.email, otp })
+      });
+      const vd = await v.json();
+      if (!v.ok) { showAlert('otp-alert', vd.error); return; }
+
+      // Step 2: create donor account
+      const s  = await fetch(`${API}/signup`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(signupData)
+      });
+      const sd = await s.json();
+      if (!s.ok) { showAlert('otp-alert', sd.error); return; }
+
+      clearInterval(timerInt);
+      // New signup always goes to register-donor (no profile yet)
+      redirectByRole(signupData.name, signupData.email, false);
+    } catch (e) {
+      showAlert('otp-alert', 'Could not connect to server. Is it running on port 3000?');
+    } finally {
+      setLoading('verify-btn', false, 'Verify and create account');
+    }
+  }
+
+  // ── LOGIN ──
+  async function doLogin() {
+    clearErrors();
+    const email = document.getElementById('lf-email').value.trim();
+    const pwd   = document.getElementById('lf-pwd').value;
+    let ok = true;
+
+    if (!email) { showFieldError('lf-email-field','lf-email-err','Email is required'); ok = false; }
+    else if (!validateEmail(email)) { showFieldError('lf-email-field','lf-email-err','Enter a valid email address'); ok = false; }
+    if (!pwd)   { showFieldError('lf-pwd-field','lf-pwd-err','Password is required'); ok = false; }
+    if (!ok) return;
+
+    setLoading('login-btn', true, '');
+
+    try {
+      const res  = await fetch(`${API}/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pwd })
+      });
+      const data = await res.json();
+      if (!res.ok) { showAlert('login-alert', data.error); return; }
+
+      redirectByRole(data.name, email, data.hasDonorProfile);
+    } catch (e) {
+      showAlert('login-alert', 'Could not connect to server. Is it running on port 3000?');
+    } finally {
+      setLoading('login-btn', false, 'Sign in <i class="ti ti-arrow-right"></i>');
+    }
+  }
+
+  // ── TIMER ──
+  function startTimer() {
+    clearInterval(timerInt); timerSec = 120; updateTimerUI();
+    timerInt = setInterval(() => { timerSec--; updateTimerUI(); if (timerSec <= 0) clearInterval(timerInt); }, 1000);
+  }
+
+  function updateTimerUI() {
+    const el = document.getElementById('otp-timer');
+    const m  = Math.floor(timerSec / 60), s = timerSec % 60;
+    if (timerSec > 0) el.innerHTML = `Code expires in ${m}:${s.toString().padStart(2,'0')} · <a onclick="resendOtp()">Resend</a>`;
+    else              el.innerHTML = `Code expired · <a onclick="resendOtp()">Send a new one</a>`;
+  }
+
+  async function resendOtp() {
+    try {
+      await fetch(`${API}/send-otp`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: signupData.email })
+      });
+      document.querySelectorAll('#otp-row .otp-box').forEach(b => { b.value = ''; b.classList.remove('filled'); });
+      document.getElementById('otp-alert').style.display = 'none';
+      startTimer();
+      document.querySelector('#otp-row .otp-box').focus();
+    } catch (e) { alert('Failed to resend. Check server.'); }
+  }
+
+  // ── OTP BOX KEYBOARD NAV ──
+  document.querySelectorAll('#otp-row .otp-box').forEach((box, i, all) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/[^0-9]/g,'').slice(-1);
+      box.classList.toggle('filled', !!box.value);
+      if (box.value && i < all.length - 1) all[i + 1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        all[i-1].focus(); all[i-1].value = ''; all[i-1].classList.remove('filled');
+      }
+    });
+    box.addEventListener('paste', e => {
+      const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      if (t) {
+        e.preventDefault();
+        t.split('').forEach((c,j) => { if (all[j]) { all[j].value=c; all[j].classList.add('filled'); } });
+        (all[t.length] || all[5]).focus();
+      }
+    });
+  });
+</script>
+</body>
+</html>

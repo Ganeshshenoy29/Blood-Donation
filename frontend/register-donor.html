@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BloodConnect — Register as Donor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0f0a0a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+    }
+
+    /* header strip */
+    .card-header {
+      background: #1a1a2e;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-family: 'DM Serif Display', serif; color: #fff; font-size: 18px; }
+    .logo span { color: #e94560; }
+    .step-badge {
+      background: rgba(233,69,96,0.2);
+      border: 1px solid rgba(233,69,96,0.4);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 12px; font-weight: 500;
+      color: #e94560;
+    }
+
+    /* body */
+    .card-body { padding: 2rem; display: flex; flex-direction: column; gap: 1.4rem; }
+
+    .section-head { margin-bottom: 0.2rem; }
+    .section-head h2 { font-family: 'DM Serif Display', serif; font-size: 22px; color: #1a1a2e; }
+    .section-head p { font-size: 13px; color: #888; margin-top: 4px; }
+
+    /* field */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; }
+    .field input, .field select {
+      padding: 10px 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: #1a1a2e;
+      outline: none; transition: border-color .2s;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus { border-color: #e94560; }
+    .field .err { font-size: 11px; color: #e24b4a; display: none; }
+    .field.has-error input, .field.has-error select { border-color: #e24b4a; }
+    .field.has-error .err { display: block; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* blood group grid */
+    .blood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .blood-opt { display: none; }
+    .blood-label {
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .blood-type-big { font-family: 'DM Serif Display', serif; font-size: 20px; color: #1a1a2e; display: block; }
+    .blood-sub { font-size: 10px; color: #bbb; display: block; margin-top: 1px; }
+    .blood-opt:checked + .blood-label {
+      border-color: #e94560;
+      background: rgba(233,69,96,0.06);
+    }
+    .blood-opt:checked + .blood-label .blood-type-big { color: #e94560; }
+    .blood-label:hover { border-color: #e94560; }
+    .blood-err { font-size: 11px; color: #e24b4a; display: none; }
+
+    /* gps row */
+    .gps-row { display: flex; gap: 8px; }
+    .gps-row input { flex: 1; }
+    .gps-btn {
+      background: none;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: #888;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .gps-btn:hover { border-color: #e94560; color: #e94560; }
+    .gps-btn i { font-size: 16px; }
+
+    /* availability toggle */
+    .avail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+    }
+    .avail-info { display: flex; flex-direction: column; gap: 2px; }
+    .avail-title { font-size: 14px; font-weight: 500; color: #1a1a2e; }
+    .avail-sub { font-size: 12px; color: #aaa; }
+    .toggle-wrap { position: relative; width: 44px; height: 24px; }
+    .toggle-wrap input { opacity: 0; width: 100%; height: 100%; position: absolute; cursor: pointer; margin: 0; z-index: 1; }
+    .toggle-track {
+      width: 44px; height: 24px;
+      background: #e5e5e5;
+      border-radius: 12px;
+      transition: background .2s;
+      position: relative;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      background: #fff; border-radius: 50%;
+      transition: transform .2s;
+    }
+    .toggle-wrap input:checked ~ .toggle-track { background: #1d9e75; }
+    .toggle-wrap input:checked ~ .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    /* alert */
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 8px; }
+    .alert.error { background: #fff0f0; color: #c0392b; border: 1px solid #ffc5c5; display: flex; }
+    .alert.success { background: #eaf3de; color: #3b6d11; border: 1px solid #c0dd97; display: flex; }
+
+    /* submit */
+    .btn-primary {
+      background: #e94560; color: #fff; border: none;
+      padding: 13px 20px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 500;
+      cursor: pointer; transition: opacity .15s, transform .1s;
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .donation-note {
+      font-size: 12px; color: #aaa; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="card-header">
+    <div class="logo">Blood<span>Connect</span></div>
+    <div class="step-badge">Step 2 of 2 — Donor Profile</div>
+  </div>
+
+  <div class="card-body">
+
+    <div class="section-head">
+      <h2>Complete your donor profile</h2>
+      <p>This helps seekers find you when they need blood urgently.</p>
+    </div>
+
+    <div class="alert" id="form-alert"></div>
+
+    <!-- Blood Group -->
+    <div class="field">
+      <label>Blood group</label>
+      <div class="blood-grid">
+        <input class="blood-opt" type="radio" name="blood" id="bg-Ap" value="A+"/>
+        <label class="blood-label" for="bg-Ap"><span class="blood-type-big">A+</span><span class="blood-sub">Common</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-An" value="A-"/>
+        <label class="blood-label" for="bg-An"><span class="blood-type-big">A−</span><span class="blood-sub">Rare</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-Bp" value="B+"/>
+        <label class="blood-label" for="bg-Bp"><span class="blood-type-big">B+</span><span class="blood-sub">Common</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-Bn" value="B-"/>
+        <label class="blood-label" for="bg-Bn"><span class="blood-type-big">B−</span><span class="blood-sub">Rare</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-Op" value="O+"/>
+        <label class="blood-label" for="bg-Op"><span class="blood-type-big">O+</span><span class="blood-sub">Universal</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-On" value="O-"/>
+        <label class="blood-label" for="bg-On"><span class="blood-type-big">O−</span><span class="blood-sub">Universal</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-ABp" value="AB+"/>
+        <label class="blood-label" for="bg-ABp"><span class="blood-type-big">AB+</span><span class="blood-sub">Recipient</span></label>
+
+        <input class="blood-opt" type="radio" name="blood" id="bg-ABn" value="AB-"/>
+        <label class="blood-label" for="bg-ABn"><span class="blood-type-big">AB−</span><span class="blood-sub">Rare</span></label>
+      </div>
+      <span class="blood-err" id="blood-err">Please select your blood group</span>
+    </div>
+
+    <!-- Phone -->
+    <div class="field" id="phone-field">
+      <label>Phone number</label>
+      <input type="tel" id="phone" placeholder="+91 98765 43210" />
+      <span class="err" id="phone-err"></span>
+    </div>
+
+    <!-- City + Pincode -->
+    <div class="row-2">
+      <div class="field" id="city-field">
+        <label>City</label>
+        <input type="text" id="city" placeholder="Mumbai" />
+        <span class="err" id="city-err"></span>
+      </div>
+      <div class="field" id="pincode-field">
+        <label>Pincode</label>
+        <input type="text" id="pincode" placeholder="400001" maxlength="6" />
+        <span class="err" id="pincode-err"></span>
+      </div>
+    </div>
+
+    <!-- GPS Location -->
+    <div class="field">
+      <label>Location (for nearby search)</label>
+      <div class="gps-row">
+        <input type="text" id="location-display" placeholder="Click detect to auto-fill coordinates" readonly />
+        <button class="gps-btn" onclick="detectLocation()" id="gps-btn">
+          <i class="ti ti-current-location"></i> Detect
+        </button>
+      </div>
+      <span class="err" id="location-err" style="display:none;color:#e24b4a;font-size:11px;"></span>
+    </div>
+
+    <!-- Last Donation Date -->
+    <div class="field" id="date-field">
+      <label>Last donation date <span style="font-weight:400;color:#ccc">(leave blank if never donated)</span></label>
+      <input type="date" id="last-donation" />
+      <span class="err" id="date-err"></span>
+    </div>
+
+    <!-- Availability Toggle -->
+    <div class="avail-row">
+      <div class="avail-info">
+        <span class="avail-title">Available to donate now</span>
+        <span class="avail-sub">You can turn this off anytime from your dashboard</span>
+      </div>
+      <div class="toggle-wrap">
+        <input type="checkbox" id="availability" checked />
+        <div class="toggle-track">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donation note -->
+    <div class="donation-note">
+      <i class="ti ti-info-circle" style="font-size:14px"></i>
+      Donors must wait 3 months between donations. We track this automatically.
+    </div>
+
+    <!-- Submit -->
+    <button class="btn-primary" id="submit-btn" onclick="submitProfile()">
+      Complete Registration <i class="ti ti-arrow-right"></i>
+    </button>
+
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+  let coords = { lat: null, lng: null };
+
+  // ── GPS DETECT ──
+  function detectLocation() {
+    const btn = document.getElementById('gps-btn');
+    const display = document.getElementById('location-display');
+    const err = document.getElementById('location-err');
+
+    if (!navigator.geolocation) {
+      err.textContent = 'Geolocation not supported by your browser.';
+      err.style.display = 'block'; return;
+    }
+
+    btn.innerHTML = '<span class="spinner" style="border-top-color:#e94560;border-color:rgba(233,69,96,0.3)"></span> Detecting…';
+    btn.disabled = true;
+    err.style.display = 'none';
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        coords.lat = pos.coords.latitude.toFixed(6);
+        coords.lng = pos.coords.longitude.toFixed(6);
+        display.value = `${coords.lat}, ${coords.lng}`;
+        btn.innerHTML = '<i class="ti ti-check"></i> Got it';
+        btn.style.color = '#1d9e75';
+        btn.style.borderColor = '#1d9e75';
+        btn.disabled = false;
+      },
+      (e) => {
+        err.textContent = 'Could not detect location. Please allow location access and try again.';
+        err.style.display = 'block';
+        btn.innerHTML = '<i class="ti ti-current-location"></i> Detect';
+        btn.disabled = false;
+      }
+    );
+  }
+
+  // ── VALIDATION ──
+  function showFieldError(fieldId, errId, msg) {
+    const f = document.getElementById(fieldId);
+    if (f) f.classList.add('has-error');
+    const e = document.getElementById(errId);
+    if (e) { e.textContent = msg; e.style.display = 'block'; }
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+    document.querySelectorAll('.err').forEach(e => { e.textContent = ''; e.style.display = 'none'; });
+    document.getElementById('blood-err').style.display = 'none';
+    document.getElementById('form-alert').style.display = 'none';
+  }
+
+  function showAlert(msg, type = 'error') {
+    const el = document.getElementById('form-alert');
+    el.className = 'alert ' + type;
+    el.innerHTML = `<i class="ti ti-${type === 'error' ? 'alert-circle' : 'check'}"></i> ${msg}`;
+    el.style.display = 'flex';
+  }
+
+  function setLoading(loading) {
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = loading;
+    btn.innerHTML = loading
+      ? '<span class="spinner"></span> Registering…'
+      : 'Complete Registration <i class="ti ti-arrow-right"></i>';
+  }
+
+  // ── SUBMIT ──
+  async function submitProfile() {
+    clearErrors();
+    let ok = true;
+
+    const bloodEl = document.querySelector('input[name="blood"]:checked');
+    const phone = document.getElementById('phone').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const pincode = document.getElementById('pincode').value.trim();
+    const lastDonation = document.getElementById('last-donation').value;
+    const isAvailable = document.getElementById('availability').checked;
+
+    if (!bloodEl) {
+      document.getElementById('blood-err').style.display = 'block'; ok = false;
+    }
+    if (!phone) { showFieldError('phone-field','phone-err','Phone number is required'); ok = false; }
+    else if (!/^[+\d\s\-()]{7,15}$/.test(phone)) { showFieldError('phone-field','phone-err','Enter a valid phone number'); ok = false; }
+    if (!city) { showFieldError('city-field','city-err','City is required'); ok = false; }
+    if (pincode && !/^\d{6}$/.test(pincode)) { showFieldError('pincode-field','pincode-err','Pincode must be 6 digits'); ok = false; }
+
+    // 3-month rule check
+    if (lastDonation) {
+      const donated = new Date(lastDonation);
+      const threeMonthsAgo = new Date();
+      threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+      if (donated > threeMonthsAgo) {
+        showFieldError('date-field','date-err','You must wait 3 months after your last donation before donating again');
+        ok = false;
+      }
+    }
+
+    if (!ok) return;
+
+    // get email from sessionStorage (set during login/signup)
+    const email = sessionStorage.getItem('userEmail');
+    if (!email) {
+      showAlert('Session expired. Please log in again.');
+      setTimeout(() => window.location.href = 'auth.html', 2000);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API}/donor/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          bloodGroup: bloodEl.value,
+          phone,
+          city,
+          pincode,
+          lat: coords.lat,
+          lng: coords.lng,
+          lastDonatedAt: lastDonation || null,
+          isAvailable
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) { showAlert(data.error); return; }
+
+      showAlert('Profile registered! Taking you to your dashboard…', 'success');
+      setTimeout(() => window.location.href = 'donor-dashboard.html', 2000);
+
+    } catch (e) {
+      showAlert('Could not connect to server. Is it running on port 3000?');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // max date for last donation = today
+  document.getElementById('last-donation').max = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

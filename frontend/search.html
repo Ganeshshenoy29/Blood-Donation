@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BloodConnect — Find a Donor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #0f0a0a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+
+    /* TOPBAR */
+    .topbar { width: 100%; max-width: 720px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .logo { font-family: 'DM Serif Display', serif; color: #fff; font-size: 20px; }
+    .logo span { color: #e94560; }
+    .donor-link { background: rgba(233,69,96,0.15); border: 1px solid rgba(233,69,96,0.3); color: #e94560; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 7px 16px; border-radius: 8px; text-decoration: none; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+    .donor-link:hover { background: rgba(233,69,96,0.25); }
+
+    /* SEARCH BOX */
+    .search-card { background: #1a1a2e; border-radius: 16px; padding: 2rem; width: 100%; max-width: 720px; margin-bottom: 1.5rem; }
+    .search-title { font-family: 'DM Serif Display', serif; color: #fff; font-size: 26px; margin-bottom: 4px; }
+    .search-sub { color: rgba(255,255,255,0.4); font-size: 13px; margin-bottom: 1.5rem; }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-select, .search-input {
+      padding: 11px 14px; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+      background: rgba(255,255,255,0.07); color: #fff; outline: none; transition: border-color .2s;
+    }
+    .search-select { min-width: 130px; cursor: pointer; }
+    .search-select option { background: #1a1a2e; }
+    .search-input { flex: 1; min-width: 160px; }
+    .search-input::placeholder { color: rgba(255,255,255,0.3); }
+    .search-select:focus, .search-input:focus { border-color: rgba(233,69,96,0.5); }
+    .search-btn { background: #e94560; color: #fff; border: none; padding: 11px 24px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .2s; display: flex; align-items: center; gap: 8px; }
+    .search-btn:hover { opacity: 0.88; }
+
+    /* SOS BANNER */
+    .sos-banner { background: linear-gradient(135deg, #8b0000, #c0152a); border-radius: 12px; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 720px; margin-bottom: 1.5rem; cursor: pointer; transition: opacity .2s; text-decoration: none; }
+    .sos-banner:hover { opacity: 0.9; }
+    .sos-left { display: flex; align-items: center; gap: 12px; }
+    .sos-left i { font-size: 24px; color: #fff; }
+    .sos-text strong { color: #fff; font-size: 15px; display: block; }
+    .sos-text span { color: rgba(255,255,255,0.6); font-size: 12px; }
+    .sos-arrow { color: rgba(255,255,255,0.6); font-size: 20px; }
+
+    /* RESULTS */
+    .results-header { width: 100%; max-width: 720px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .results-count { color: rgba(255,255,255,0.5); font-size: 13px; }
+    .results-count strong { color: #fff; }
+
+    .donors-grid { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+
+    /* DONOR CARD */
+    .donor-card { background: #1a0d0d; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; transition: border-color .25s, transform .25s; }
+    .donor-card:hover { border-color: rgba(233,69,96,0.35); transform: translateY(-3px); }
+    .donor-top { display: flex; align-items: center; gap: 12px; }
+    .d-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #8b0000, #e94560); display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .d-info { flex: 1; }
+    .d-name { font-size: 15px; font-weight: 600; color: #fff; }
+    .d-city { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+    .d-blood { font-family: 'DM Serif Display', serif; font-size: 22px; color: #e94560; }
+    .d-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .avail-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 100px; font-size: 12px; font-weight: 500; }
+    .avail-pill.green { background: rgba(29,158,117,0.15); color: #4ade80; border: 1px solid rgba(29,158,117,0.3); }
+    .d-donated { font-size: 11px; color: rgba(255,255,255,0.3); }
+    .contact-btn { background: #e94560; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; width: 100%; transition: opacity .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .contact-btn:hover { opacity: 0.85; }
+
+    /* STATES */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: rgba(255,255,255,0.3); width: 100%; max-width: 720px; }
+    .empty-state i { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.4; }
+    .empty-state p { font-size: 15px; }
+    .empty-state small { font-size: 13px; opacity: 0.6; }
+
+    .spinner-wrap { text-align: center; padding: 3rem; width: 100%; }
+    .spinner { display: inline-block; width: 24px; height: 24px; border: 2px solid rgba(255,255,255,0.1); border-top-color: #e94560; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* CONTACT MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 2rem; width: 100%; max-width: 400px; }
+    .modal h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: #1a1a2e; margin-bottom: 4px; }
+    .modal p { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+    .contact-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: #f8f8f8; border-radius: 10px; margin-bottom: 10px; }
+    .contact-row i { font-size: 20px; color: #e94560; }
+    .contact-label { font-size: 11px; color: #aaa; text-transform: uppercase; font-weight: 600; letter-spacing: 0.3px; }
+    .contact-val { font-size: 15px; font-weight: 600; color: #1a1a2e; }
+    .modal-close { background: #f0f0f0; border: none; width: 100%; padding: 11px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: #888; cursor: pointer; margin-top: 6px; }
+    .modal-close:hover { background: #e8e8e8; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Blood<span>Connect</span></div>
+  <a href="auth.html" class="donor-link">
+    <i class="ti ti-droplet"></i> Register as Donor
+  </a>
+</div>
+
+<!-- SEARCH BOX -->
+<div class="search-card">
+  <div class="search-title">Find a Blood Donor</div>
+  <div class="search-sub">Search verified donors near you — no account needed</div>
+  <div class="search-row">
+    <select class="search-select" id="blood-select">
+      <option value="">All blood types</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option>
+      <option>AB+</option><option>AB-</option>
+    </select>
+    <input class="search-input" type="text" id="city-input" placeholder="Enter city (e.g. Mumbai)"/>
+    <button class="search-btn" onclick="searchDonors()">
+      <i class="ti ti-search"></i> Search
+    </button>
+  </div>
+</div>
+
+<!-- SOS BANNER -->
+<a href="request.html" class="sos-banner">
+  <div class="sos-left">
+    <i class="ti ti-alert-triangle"></i>
+    <div class="sos-text">
+      <strong>Need blood urgently?</strong>
+      <span>Post an SOS — alert all matching donors in your city instantly</span>
+    </div>
+  </div>
+  <i class="ti ti-arrow-right sos-arrow"></i>
+</a>
+
+<!-- RESULTS HEADER -->
+<div class="results-header" id="results-header" style="display:none">
+  <div class="results-count" id="results-count"></div>
+</div>
+
+<!-- DONOR GRID -->
+<div class="donors-grid" id="donors-grid"></div>
+
+<!-- EMPTY / LOADING STATES -->
+<div class="spinner-wrap" id="spinner" style="display:none"><div class="spinner"></div></div>
+<div class="empty-state"  id="empty-state" style="display:none">
+  <i class="ti ti-droplet-off"></i>
+  <p>No donors found</p>
+  <small id="empty-msg">Try a different blood type or city</small>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <h3 id="modal-name">Donor</h3>
+    <p>Contact this donor directly to request blood donation.</p>
+    <div class="contact-row">
+      <i class="ti ti-droplet"></i>
+      <div><div class="contact-label">Blood group</div><div class="contact-val" id="modal-blood">—</div></div>
+    </div>
+    <div class="contact-row">
+      <i class="ti ti-map-pin"></i>
+      <div><div class="contact-label">City</div><div class="contact-val" id="modal-city">—</div></div>
+    </div>
+    <div class="contact-row">
+      <i class="ti ti-phone"></i>
+      <div><div class="contact-label">Phone</div><div class="contact-val" id="modal-phone">—</div></div>
+    </div>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  function getInitials(n) {
+    return n ? n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) : '?';
+  }
+
+  function formatDate(d) {
+    if (!d) return 'Never';
+    return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function renderDonors(donors) {
+    const grid = document.getElementById('donors-grid');
+    grid.innerHTML = '';
+
+    donors.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'donor-card';
+      card.innerHTML = `
+        <div class="donor-top">
+          <div class="d-avatar">${getInitials(d.name)}</div>
+          <div class="d-info">
+            <div class="d-name">${d.name}</div>
+            <div class="d-city"><i class="ti ti-map-pin" style="font-size:12px"></i> ${d.city}${d.pincode ? ', ' + d.pincode : ''}</div>
+          </div>
+          <div class="d-blood">${d.blood_group}</div>
+        </div>
+        <div class="d-meta">
+          <span class="avail-pill green"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block"></span> Available</span>
+          <span class="d-donated">Last donated: ${formatDate(d.last_donated_at)}</span>
+        </div>
+        <button class="contact-btn" onclick='showContact(${JSON.stringify(d)})'>
+          <i class="ti ti-phone"></i> View Contact
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  async function searchDonors() {
+    const bloodGroup = document.getElementById('blood-select').value;
+    const city       = document.getElementById('city-input').value.trim();
+
+    document.getElementById('donors-grid').innerHTML    = '';
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('spinner').style.display     = 'block';
+    document.getElementById('results-header').style.display = 'none';
+
+    try {
+      const params = new URLSearchParams();
+      if (bloodGroup) params.append('bloodGroup', bloodGroup);
+      if (city)       params.append('city', city);
+
+      const res  = await fetch(`${API}/donors/search?${params}`);
+      const data = await res.json();
+
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('results-header').style.display = 'flex';
+
+      if (!data.donors || data.donors.length === 0) {
+        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('empty-msg').textContent = city
+          ? `No available donors found in "${city}" for ${bloodGroup || 'any blood type'}`
+          : 'No available donors found. Try filtering by city.';
+        document.getElementById('results-count').innerHTML = '<strong>0</strong> donors found';
+        return;
+      }
+
+      document.getElementById('results-count').innerHTML =
+        `<strong>${data.count}</strong> available donor${data.count !== 1 ? 's' : ''} found`;
+      renderDonors(data.donors);
+    } catch (e) {
+      document.getElementById('spinner').style.display  = 'none';
+      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('empty-msg').textContent  = 'Could not connect to server. Is it running on port 3000?';
+    }
+  }
+
+  function showContact(donor) {
+    document.getElementById('modal-name').textContent  = donor.name;
+    document.getElementById('modal-blood').textContent = donor.blood_group;
+    document.getElementById('modal-city').textContent  = donor.city;
+    document.getElementById('modal-phone').textContent = donor.phone;
+    document.getElementById('modal').classList.add('show');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal')) {
+      document.getElementById('modal').classList.remove('show');
+    }
+  }
+
+  // Load all available donors on page load
+  searchDonors();
+</script>
+</body>
+</html>

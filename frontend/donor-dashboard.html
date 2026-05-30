@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BloodConnect — Donor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #0f0a0a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+
+    /* TOPBAR */
+    .topbar { width: 100%; max-width: 660px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+    .logo { font-family: 'DM Serif Display', serif; color: #fff; font-size: 20px; }
+    .logo span { color: #e94560; }
+    .logout-btn { background: none; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+    .logout-btn:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+
+    /* CARD */
+    .card { background: #fff; border-radius: 16px; width: 100%; max-width: 660px; overflow: hidden; margin-bottom: 1rem; }
+    .card-header { background: #1a1a2e; padding: 1.5rem 2rem; display: flex; align-items: center; gap: 1rem; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: rgba(233,69,96,0.2); border: 2px solid rgba(233,69,96,0.4); display: flex; align-items: center; justify-content: center; font-family: 'DM Serif Display', serif; font-size: 22px; color: #e94560; flex-shrink: 0; }
+    .header-info { flex: 1; }
+    .header-name { font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; }
+    .header-email { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+    .blood-badge { background: rgba(233,69,96,0.2); border: 1px solid rgba(233,69,96,0.4); border-radius: 100px; padding: 6px 16px; font-family: 'DM Serif Display', serif; font-size: 20px; color: #e94560; }
+
+    .card-body { padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+    /* TABS */
+    .tab-row { display: flex; gap: 4px; background: #f5f5f5; border-radius: 10px; padding: 4px; }
+    .tab-pill { flex: 1; padding: 8px; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: #aaa; border-radius: 8px; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .tab-pill.active { background: #fff; color: #1a1a2e; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .tab-pill i { font-size: 15px; }
+
+    .tab-content { display: none; flex-direction: column; gap: 1.2rem; }
+    .tab-content.active { display: flex; }
+
+    /* AVAILABILITY */
+    .avail-card { border: 1px solid #e5e5e5; border-radius: 12px; padding: 1.2rem 1.4rem; display: flex; align-items: center; justify-content: space-between; transition: border-color .3s, background .3s; }
+    .avail-card.on  { border-color: #1d9e75; background: #f4fbf7; }
+    .avail-card.off { border-color: #e5e5e5; }
+    .avail-left { display: flex; align-items: center; gap: 12px; }
+    .avail-dot { width: 10px; height: 10px; border-radius: 50%; transition: background .3s; }
+    .avail-dot.green { background: #1d9e75; }
+    .avail-dot.gray  { background: #ccc; }
+    .avail-title { font-size: 15px; font-weight: 500; color: #1a1a2e; }
+    .avail-sub   { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .toggle-wrap { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-wrap input { opacity: 0; width: 100%; height: 100%; position: absolute; cursor: pointer; margin: 0; z-index: 1; }
+    .toggle-track { width: 44px; height: 24px; background: #e5e5e5; border-radius: 12px; transition: background .2s; position: relative; }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform .2s; }
+    .toggle-wrap input:checked ~ .toggle-track { background: #1d9e75; }
+    .toggle-wrap input:checked ~ .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .stat-box { background: #f8f8f8; border-radius: 10px; padding: 1rem; text-align: center; }
+    .stat-num { font-family: 'DM Serif Display', serif; font-size: 26px; color: #1a1a2e; line-height: 1; }
+    .stat-num.red { color: #e94560; }
+    .stat-label { font-size: 11px; color: #aaa; margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; }
+
+    /* INFO */
+    .info-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .info-item:last-child { border-bottom: none; }
+    .info-icon { font-size: 18px; color: #ccc; width: 24px; text-align: center; flex-shrink: 0; }
+    .info-label { font-size: 12px; color: #aaa; }
+    .info-value { font-size: 14px; color: #1a1a2e; font-weight: 500; margin-top: 1px; }
+
+    /* EDIT FORM */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; }
+    .field input, .field select { padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1a1a2e; outline: none; transition: border-color .2s; background: #fff; }
+    .field input:focus, .field select:focus { border-color: #e94560; }
+    .field .err { font-size: 11px; color: #e24b4a; display: none; }
+    .field.has-error input, .field.has-error select { border-color: #e24b4a; }
+    .field.has-error .err { display: block; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .gps-row { display: flex; gap: 8px; }
+    .gps-row input { flex: 1; }
+    .gps-btn { background: none; border: 1px solid #e5e5e5; border-radius: 8px; padding: 0 14px; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #888; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .gps-btn:hover { border-color: #e94560; color: #e94560; }
+
+    /* BLOOD GRID */
+    .blood-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .blood-opt { display: none; }
+    .blood-label { border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all .2s; }
+    .blood-type-big { font-family: 'DM Serif Display', serif; font-size: 18px; color: #1a1a2e; display: block; }
+    .blood-sub { font-size: 10px; color: #bbb; display: block; margin-top: 1px; }
+    .blood-opt:checked + .blood-label { border-color: #e94560; background: rgba(233,69,96,0.06); }
+    .blood-opt:checked + .blood-label .blood-type-big { color: #e94560; }
+    .blood-label:hover { border-color: #e94560; }
+
+    /* COOLDOWN */
+    .cooldown-banner { background: #fff8ed; border: 1px solid #fac775; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #854f0b; display: none; align-items: center; gap: 10px; }
+    .cooldown-banner.show { display: flex; }
+    .cooldown-banner i { font-size: 18px; flex-shrink: 0; }
+
+    /* BUTTONS */
+    .btn-primary { background: #e94560; color: #fff; border: none; padding: 11px 20px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity .15s, transform .1s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ALERT */
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 8px; }
+    .alert.success { background: #eaf3de; color: #3b6d11; border: 1px solid #c0dd97; display: flex; }
+    .alert.error   { background: #fff0f0; color: #c0392b; border: 1px solid #ffc5c5; display: flex; }
+    .alert.info    { background: #f0f7ff; color: #185fa5; border: 1px solid #b5d4f4; display: flex; }
+
+    .section-label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    /* LOADING */
+    .loading-state { text-align: center; padding: 3rem; color: rgba(255,255,255,0.4); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #e94560; border-radius: 50%; animation: spin .7s linear infinite; }
+    .spinner.dark { border-color: rgba(0,0,0,0.1); border-top-color: #e94560; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Blood<span>Connect</span></div>
+  <button class="logout-btn" onclick="logout()"><i class="ti ti-logout"></i> Sign out</button>
+</div>
+
+<div class="loading-state" id="loading">
+  <div class="spinner"></div>
+  <div>Loading your profile…</div>
+</div>
+
+<div id="main-content" style="width:100%;max-width:660px;display:none;flex-direction:column;gap:1rem;">
+
+  <!-- PROFILE CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="avatar" id="avatar-initials">?</div>
+      <div class="header-info">
+        <div class="header-name" id="donor-name">—</div>
+        <div class="header-email" id="donor-email">—</div>
+      </div>
+      <div class="blood-badge" id="blood-badge">—</div>
+    </div>
+
+    <div class="card-body">
+      <div id="top-alert" class="alert"></div>
+
+      <!-- TABS -->
+      <div class="tab-row">
+        <button class="tab-pill active" onclick="showTab('overview')" id="pill-overview">
+          <i class="ti ti-layout-dashboard"></i> Overview
+        </button>
+        <button class="tab-pill" onclick="showTab('edit')" id="pill-edit">
+          <i class="ti ti-edit"></i> Edit Profile
+        </button>
+      </div>
+
+      <!-- ── OVERVIEW TAB ── -->
+      <div class="tab-content active" id="tab-overview">
+
+        <div class="cooldown-banner" id="cooldown-banner">
+          <i class="ti ti-clock"></i>
+          <div>
+            <strong>Cooldown active</strong> — You donated recently.
+            You can donate again on <span id="cooldown-date">—</span>.
+          </div>
+        </div>
+
+        <!-- Availability Toggle -->
+        <div class="avail-card" id="avail-card">
+          <div class="avail-left">
+            <div class="avail-dot" id="avail-dot"></div>
+            <div>
+              <div class="avail-title" id="avail-title">—</div>
+              <div class="avail-sub">Toggle to update your availability instantly</div>
+            </div>
+          </div>
+          <div class="toggle-wrap">
+            <input type="checkbox" id="avail-toggle" onchange="updateAvailability(this.checked)"/>
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="section-label">Your stats</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num red" id="stat-donations">0</div>
+            <div class="stat-label">Donations</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-city" style="font-size:18px">—</div>
+            <div class="stat-label">City</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-since" style="font-size:18px">—</div>
+            <div class="stat-label">Member since</div>
+          </div>
+        </div>
+
+        <!-- Profile details -->
+        <div class="section-label">Profile details</div>
+        <div class="info-item">
+          <i class="ti ti-phone info-icon"></i>
+          <div><div class="info-label">Phone</div><div class="info-value" id="info-phone">—</div></div>
+        </div>
+        <div class="info-item">
+          <i class="ti ti-map-pin info-icon"></i>
+          <div><div class="info-label">Location</div><div class="info-value" id="info-location">—</div></div>
+        </div>
+        <div class="info-item">
+          <i class="ti ti-calendar info-icon"></i>
+          <div><div class="info-label">Last donation</div><div class="info-value" id="info-last-donation">Never donated</div></div>
+        </div>
+        <div class="info-item">
+          <i class="ti ti-current-location info-icon"></i>
+          <div><div class="info-label">GPS coordinates</div><div class="info-value" id="info-gps">Not set</div></div>
+        </div>
+      </div>
+
+      <!-- ── EDIT TAB ── -->
+      <div class="tab-content" id="tab-edit">
+
+        <div id="edit-alert" class="alert"></div>
+
+        <!-- Blood Group -->
+        <div class="field">
+          <label>Blood group</label>
+          <div class="blood-grid">
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-Ap"  value="A+"/><label class="blood-label" for="e-Ap"><span class="blood-type-big">A+</span><span class="blood-sub">Common</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-An"  value="A-"/><label class="blood-label" for="e-An"><span class="blood-type-big">A−</span><span class="blood-sub">Rare</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-Bp"  value="B+"/><label class="blood-label" for="e-Bp"><span class="blood-type-big">B+</span><span class="blood-sub">Common</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-Bn"  value="B-"/><label class="blood-label" for="e-Bn"><span class="blood-type-big">B−</span><span class="blood-sub">Rare</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-Op"  value="O+"/><label class="blood-label" for="e-Op"><span class="blood-type-big">O+</span><span class="blood-sub">Universal</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-On"  value="O-"/><label class="blood-label" for="e-On"><span class="blood-type-big">O−</span><span class="blood-sub">Universal</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-ABp" value="AB+"/><label class="blood-label" for="e-ABp"><span class="blood-type-big">AB+</span><span class="blood-sub">Recipient</span></label>
+            <input class="blood-opt" type="radio" name="edit-blood" id="e-ABn" value="AB-"/><label class="blood-label" for="e-ABn"><span class="blood-type-big">AB−</span><span class="blood-sub">Rare</span></label>
+          </div>
+        </div>
+
+        <div class="field" id="edit-phone-field">
+          <label>Phone number</label>
+          <input type="tel" id="edit-phone" placeholder="+91 98765 43210"/>
+          <span class="err" id="edit-phone-err"></span>
+        </div>
+
+        <div class="row-2">
+          <div class="field" id="edit-city-field">
+            <label>City</label>
+            <input type="text" id="edit-city" placeholder="Mumbai"/>
+            <span class="err" id="edit-city-err"></span>
+          </div>
+          <div class="field">
+            <label>Pincode</label>
+            <input type="text" id="edit-pincode" placeholder="400001" maxlength="6"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Location (GPS)</label>
+          <div class="gps-row">
+            <input type="text" id="edit-location-display" placeholder="Click detect to update" readonly/>
+            <button class="gps-btn" onclick="detectLocation()" id="edit-gps-btn">
+              <i class="ti ti-current-location"></i> Detect
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Last donation date <span style="font-weight:400;color:#ccc">(leave blank if never)</span></label>
+          <input type="date" id="edit-last-donation"/>
+        </div>
+
+        <button class="btn-primary" id="save-btn" onclick="saveProfile()">
+          Save changes <i class="ti ti-check"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const API   = 'http://localhost:3000/api';
+  const email = sessionStorage.getItem('userEmail');
+  const name  = sessionStorage.getItem('userName');
+  let editCoords = { lat: null, lng: null };
+  let currentDonor = null;
+
+  if (!email) window.location.href = 'auth.html';
+
+  function logout() { sessionStorage.clear(); window.location.href = 'auth.html'; }
+
+  function showTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('pill-' + tab).classList.add('active');
+  }
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.className = 'alert ' + type;
+    const icon = type === 'success' ? 'check' : type === 'info' ? 'info-circle' : 'alert-circle';
+    el.innerHTML = `<i class="ti ti-${icon}"></i> ${msg}`;
+    el.style.display = 'flex';
+    if (type === 'success') setTimeout(() => el.style.display = 'none', 3000);
+  }
+
+  function formatDate(d) {
+    if (!d) return null;
+    return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function getInitials(n) {
+    return n ? n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2) : '?';
+  }
+
+  function checkCooldown(lastDonatedAt) {
+    if (!lastDonatedAt) return false;
+    const canOn = new Date(lastDonatedAt);
+    canOn.setMonth(canOn.getMonth() + 3);
+    return new Date() < canOn ? canOn : false;
+  }
+
+  function renderOverview(donor) {
+    document.getElementById('avatar-initials').textContent = getInitials(donor.name);
+    document.getElementById('donor-name').textContent      = donor.name;
+    document.getElementById('donor-email').textContent     = email;
+    document.getElementById('blood-badge').textContent     = donor.blood_group;
+    document.getElementById('stat-donations').textContent  = donor.donation_count || 0;
+    document.getElementById('stat-city').textContent       = donor.city || '—';
+    document.getElementById('stat-since').textContent      = donor.created_at
+      ? new Date(donor.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '—';
+    document.getElementById('info-phone').textContent         = donor.phone || '—';
+    document.getElementById('info-location').textContent      = [donor.city, donor.pincode].filter(Boolean).join(', ') || '—';
+    document.getElementById('info-last-donation').textContent = donor.last_donated_at ? formatDate(donor.last_donated_at) : 'Never donated';
+    document.getElementById('info-gps').textContent           = (donor.lat && donor.lng) ? `${donor.lat}, ${donor.lng}` : 'Not set';
+
+    // Cooldown
+    const cooldown = checkCooldown(donor.last_donated_at);
+    if (cooldown) {
+      const banner = document.getElementById('cooldown-banner');
+      banner.classList.add('show');
+      document.getElementById('cooldown-date').textContent = formatDate(cooldown);
+      donor.is_available = 0;
+    }
+
+    // Availability
+    const toggle = document.getElementById('avail-toggle');
+    toggle.checked  = !!donor.is_available;
+    toggle.disabled = !!checkCooldown(donor.last_donated_at);
+    updateAvailUI(!!donor.is_available);
+  }
+
+  function populateEditForm(donor) {
+    // pre-select blood group
+    const bgVal = donor.blood_group;
+    document.querySelectorAll('input[name="edit-blood"]').forEach(r => {
+      if (r.value === bgVal) r.checked = true;
+    });
+    document.getElementById('edit-phone').value   = donor.phone   || '';
+    document.getElementById('edit-city').value    = donor.city    || '';
+    document.getElementById('edit-pincode').value = donor.pincode || '';
+    if (donor.last_donated_at) {
+      document.getElementById('edit-last-donation').value = donor.last_donated_at.split('T')[0];
+    }
+    if (donor.lat && donor.lng) {
+      document.getElementById('edit-location-display').value = `${donor.lat}, ${donor.lng}`;
+      editCoords = { lat: donor.lat, lng: donor.lng };
+    }
+    document.getElementById('edit-last-donation').max = new Date().toISOString().split('T')[0];
+  }
+
+  function updateAvailUI(isAvailable) {
+    const card  = document.getElementById('avail-card');
+    const dot   = document.getElementById('avail-dot');
+    const title = document.getElementById('avail-title');
+    card.className  = 'avail-card ' + (isAvailable ? 'on' : 'off');
+    dot.className   = 'avail-dot '  + (isAvailable ? 'green' : 'gray');
+    title.textContent = isAvailable ? 'Available to donate' : 'Currently unavailable';
+  }
+
+  async function updateAvailability(isAvailable) {
+    updateAvailUI(isAvailable);
+    try {
+      const res = await fetch(`${API}/donor/availability`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, isAvailable })
+      });
+      const data = await res.json();
+      if (!res.ok) { showAlert('top-alert', data.error, 'error'); return; }
+      showAlert('top-alert', isAvailable ? 'You are now marked as available.' : 'Marked as unavailable.', 'success');
+    } catch (e) {
+      showAlert('top-alert', 'Could not connect to server.', 'error');
+    }
+  }
+
+  function detectLocation() {
+    const btn = document.getElementById('edit-gps-btn');
+    if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
+    btn.innerHTML = '<span class="spinner dark"></span>';
+    btn.disabled  = true;
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        editCoords.lat = pos.coords.latitude.toFixed(6);
+        editCoords.lng = pos.coords.longitude.toFixed(6);
+        document.getElementById('edit-location-display').value = `${editCoords.lat}, ${editCoords.lng}`;
+        btn.innerHTML = '<i class="ti ti-check"></i> Got it';
+        btn.style.color = '#1d9e75'; btn.style.borderColor = '#1d9e75';
+        btn.disabled = false;
+      },
+      () => { btn.innerHTML = '<i class="ti ti-current-location"></i> Detect'; btn.disabled = false; }
+    );
+  }
+
+  async function saveProfile() {
+    const bloodEl = document.querySelector('input[name="edit-blood"]:checked');
+    const phone   = document.getElementById('edit-phone').value.trim();
+    const city    = document.getElementById('edit-city').value.trim();
+    const pincode = document.getElementById('edit-pincode').value.trim();
+    const lastDon = document.getElementById('edit-last-donation').value;
+
+    let ok = true;
+    if (!bloodEl) { showAlert('edit-alert', 'Please select your blood group', 'error'); ok = false; }
+    if (!phone)   { showAlert('edit-alert', 'Phone number is required', 'error'); ok = false; }
+    if (!city)    { showAlert('edit-alert', 'City is required', 'error'); ok = false; }
+    if (!ok) return;
+
+    const btn = document.getElementById('save-btn');
+    btn.disabled  = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+    try {
+      const res = await fetch(`${API}/donor/update`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          bloodGroup:    bloodEl.value,
+          phone, city, pincode,
+          lat:           editCoords.lat,
+          lng:           editCoords.lng,
+          lastDonatedAt: lastDon || null,
+          isAvailable:   currentDonor ? !!currentDonor.is_available : true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { showAlert('edit-alert', data.error, 'error'); return; }
+
+      showAlert('edit-alert', 'Profile updated successfully!', 'success');
+      // reload profile data
+      await loadProfile(false);
+      setTimeout(() => showTab('overview'), 1200);
+    } catch (e) {
+      showAlert('edit-alert', 'Could not connect to server.', 'error');
+    } finally {
+      btn.disabled  = false;
+      btn.innerHTML = 'Save changes <i class="ti ti-check"></i>';
+    }
+  }
+
+  async function loadProfile(showLoading = true) {
+    try {
+      const res  = await fetch(`${API}/donor/profile/${encodeURIComponent(email)}`);
+      const data = await res.json();
+
+      if (showLoading) {
+        document.getElementById('loading').style.display       = 'none';
+        document.getElementById('main-content').style.display  = 'flex';
+      }
+
+      if (!res.ok) {
+        showAlert('top-alert', 'No donor profile found. Redirecting…', 'info');
+        setTimeout(() => window.location.href = 'register-donor.html', 2000);
+        return;
+      }
+
+      currentDonor = data.donor;
+      renderOverview(data.donor);
+      populateEditForm(data.donor);
+    } catch (e) {
+      document.getElementById('loading').style.display      = 'none';
+      document.getElementById('main-content').style.display = 'flex';
+      showAlert('top-alert', 'Could not connect to server. Is it running on port 3000?', 'error');
+    }
+  }
+
+  loadProfile();
+</script>
+</body>
+</html>
